@@ -80,7 +80,8 @@ const videoHooks = [
 const generateInitialDays = () => {
   const days = [];
   for (let i = 1; i <= 30; i++) {
-    const igFBTemplate = `Title: ${videoHooks[i-1]}\n\nGet maximum comfort for your community's daily prayers. Our premium knit kufis are now available in a massive bulk bundle. Perfect for new entrepreneurs or masjid distribution!\n\n📦 1,000 kufis – $1,250 total ($1.25 each)\n🎨 10 colors/models (100 pcs per style) - Pre-packed!\n🇺🇸 U.S. stock – ready now\n\nReply “1000 PACK” to secure yours.\n💳 Zelle: amacbrands@gmail.com OR 1-708-506-7373\n🔗 bio.trimabrands.com\n#TrimaAmacBrands #BulkKufiBundle #KufiWholesale #EidPrep`;
+    // UPDATED: All bio.trimabrands.com redirected directly to trimabrands.com
+    const igFBTemplate = `Title: ${videoHooks[i-1]}\n\nGet maximum comfort for your community's daily prayers. Our premium knit kufis are now available in a massive bulk bundle. Perfect for new entrepreneurs or masjid distribution!\n\n📦 1,000 kufis – $1,250 total ($1.25 each)\n🎨 10 colors/models (100 pcs per style) - Pre-packed!\n🇺🇸 U.S. stock – ready now\n\nReply “1000 PACK” to secure yours.\n💳 Zelle: amacbrands@gmail.com OR 1-708-506-7373\n🔗 trimabrands.com\n#TrimaAmacBrands #BulkKufiBundle #KufiWholesale #EidPrep`;
     
     const ytWaTemplate = `${videoHooks[i-1]}\n\nReady to build a solid margin this season? 🌙 We just dropped a massive BULK kufi bundle!\n🧢 1,000 kufis – $1,250 total (Only $1.25 each!)\n✅ 10 colors/models (100 pcs/style)\n✅ 🇺🇸 U.S. stock – ready to ship!\n\nPro Tip: Sell 3 for $10 and watch your margin grow. 📈\n\n👇 HOW TO ORDER:\nReply “1000 PACK” to this message!\n🌐 trimabrands.com\n📞 1-708-506-7373`;
 
@@ -103,7 +104,7 @@ const generateInitialDays = () => {
       contentIdeas: { 
         blog: blogTitles[i-1], 
         videoHook: videoHooks[i-1], 
-        shortScript: `Title: Bulk Deals Part ${i}\nVisual: Stop-motion: Kufis falling onto a clean white background.\nText On-Screen: Top: "1,000 Kufis for $1,250" | Middle: "U.S. Stock" | Bottom: "DM to Order Today" + TRIMA AMAC Logo.\nCaption: Upgrade your daily wear. Get our top-tier Kufis in bulk! Secure yours before the convention or order right now. 👇\n🔗 bio.trimabrands.com` 
+        shortScript: `Title: Bulk Deals Part ${i}\nVisual: Stop-motion: Kufis falling onto a clean white background.\nText On-Screen: Top: "1,000 Kufis for $1,250" | Middle: "U.S. Stock" | Bottom: "DM to Order Today" + TRIMA AMAC Logo.\nCaption: Upgrade your daily wear. Get our top-tier Kufis in bulk! Secure yours before the convention or order right now. 👇\n🔗 trimabrands.com` 
       } 
     };
     days.push(dayData);
@@ -150,13 +151,14 @@ const customStyles = `
 
 export default function App() {
   // --- STATE MANAGEMENT ---
+  // Using v5 for storage keys to automatically fetch the updated trimabrands.com URLs
   const [daysData, setDaysData] = useState(() => {
-    const saved = localStorage.getItem('creatorHub_daysData_v4');
+    const saved = localStorage.getItem('creatorHub_daysData_v5');
     return saved ? JSON.parse(saved) : generateInitialDays();
   });
   
   const [ideas, setIdeas] = useState(() => {
-    const saved = localStorage.getItem('creatorHub_ideas_v4');
+    const saved = localStorage.getItem('creatorHub_ideas_v5');
     return saved ? JSON.parse(saved) : initialIdeas;
   });
 
@@ -168,7 +170,7 @@ export default function App() {
   // Date & Time State
   const [currentTime, setCurrentTime] = useState(new Date());
   const [campaignPeriod, setCampaignPeriod] = useState(() => {
-    return localStorage.getItem('creatorHub_campaign_v4') || 'B2B Wholesale - TRIMA AMAC';
+    return localStorage.getItem('creatorHub_campaign_v5') || 'B2B Wholesale - TRIMA AMAC';
   });
   
   // Pomodoro Timer State
@@ -186,15 +188,15 @@ export default function App() {
 
   // --- EFFECTS ---
   useEffect(() => {
-    localStorage.setItem('creatorHub_daysData_v4', JSON.stringify(daysData));
+    localStorage.setItem('creatorHub_daysData_v5', JSON.stringify(daysData));
   }, [daysData]);
 
   useEffect(() => {
-    localStorage.setItem('creatorHub_ideas_v4', JSON.stringify(ideas));
+    localStorage.setItem('creatorHub_ideas_v5', JSON.stringify(ideas));
   }, [ideas]);
 
   useEffect(() => {
-    localStorage.setItem('creatorHub_campaign_v4', campaignPeriod);
+    localStorage.setItem('creatorHub_campaign_v5', campaignPeriod);
   }, [campaignPeriod]);
 
   // Live Clock Effect
@@ -241,9 +243,9 @@ export default function App() {
   };
 
   const forceSaveData = () => {
-    localStorage.setItem('creatorHub_daysData_v4', JSON.stringify(daysData));
-    localStorage.setItem('creatorHub_ideas_v4', JSON.stringify(ideas));
-    localStorage.setItem('creatorHub_campaign_v4', campaignPeriod);
+    localStorage.setItem('creatorHub_daysData_v5', JSON.stringify(daysData));
+    localStorage.setItem('creatorHub_ideas_v5', JSON.stringify(ideas));
+    localStorage.setItem('creatorHub_campaign_v5', campaignPeriod);
     showToast("✓ Semua data berhasil disimpan!");
   };
 
@@ -332,7 +334,6 @@ export default function App() {
 
   // EXPORT EXCEL (CSV)
   const exportToExcelCSV = () => {
-    // Escaping double quotes inside strings for CSV
     const escapeCSV = (str) => `"${(str || '').replace(/"/g, '""')}"`;
     
     let csvContent = "Hari,YouTube Short Selesai,YouTube Short Link,IG Feed 1 Selesai,IG Feed 1 Link,IG Feed 2 Link,Edu Video Selesai,Edu Video Link,IG Short Selesai,IG Short Link,Artikel Selesai,Artikel 1,Artikel 2,Artikel 3,FB Reels Selesai,FB Reels Link,FB Feed Selesai,FB Feed 1,FB Feed 2,Ide Artikel Blog,Hook Video,Catatan Kreator\n";
@@ -354,7 +355,6 @@ export default function App() {
       csvContent += row.join(",") + "\n";
     });
 
-    // Adding BOM for Excel UTF-8 compatibility
     const blob = new Blob(["\ufeff", csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
@@ -383,9 +383,9 @@ export default function App() {
     setConfirmDialog({
       isOpen: true,
       action: () => {
-        localStorage.removeItem('creatorHub_daysData_v4');
-        localStorage.removeItem('creatorHub_ideas_v4');
-        localStorage.removeItem('creatorHub_campaign_v4');
+        localStorage.removeItem('creatorHub_daysData_v5');
+        localStorage.removeItem('creatorHub_ideas_v5');
+        localStorage.removeItem('creatorHub_campaign_v5');
         
         setDaysData(generateInitialDays());
         setIdeas([]);
@@ -611,7 +611,6 @@ export default function App() {
               <FileIcon size={16} /> <span>Download Master 30 Hari</span>
             </button>
 
-            {/* NEW: EXCEL EXPORT BUTTON IN SIDEBAR */}
             <button onClick={exportToExcelCSV} className="w-full flex items-center justify-center space-x-2 px-4 py-3 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 transition-all shadow-sm mb-4">
               <FileSpreadsheet size={16} /> <span>Download format Excel (.csv)</span>
             </button>
@@ -937,7 +936,7 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* NEW: Daily Export Action Bar */}
+                {/* Daily Export Action Bar */}
                 <div className="flex gap-2 mb-4 mt-2">
                   <button 
                     onClick={() => copyWADailyReport(selectedDay)}
