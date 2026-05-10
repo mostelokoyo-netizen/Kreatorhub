@@ -1,0 +1,1142 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { 
+  CheckCircle2, Circle, Youtube, Instagram, FileText, Video, 
+  LayoutDashboard, CalendarDays, Lightbulb, Facebook,
+  TrendingUp, Link as LinkIcon, Plus, Trash2, X,
+  Copy, Check, Download, Upload, RotateCcw, AlertTriangle, Info,
+  Timer, Flame, MessageCircle, Play, Pause, Square, FileOutput, 
+  Calendar, Clock, Edit3, Image as ImageIcon, Save, FileText as FileIcon,
+  FileSpreadsheet, Share2, Smartphone
+} from 'lucide-react';
+
+// --- CONTENT GENERATOR HELPER (Based on PRD & Files) ---
+const blogTitles = [
+  "The Modern Muslim Identity: Navigating Faith and Style in the 2020s.",
+  "Beyond the Mosque: How to Integrate Your Faith into Your Daily US Lifestyle.",
+  "Chicago Winter Survival Guide: Essential Gear for the Windy City.",
+  "The Rise of the American Muslim Aesthetic: A New Era of Fashion.",
+  "How to Start an Islamic Retail Business: A Beginner's Guide.",
+  "The Ultimate Gift Guide for Him: Perfect for Birthdays and Eid.",
+  "Balancing Two Worlds: Staying Rooted While Thriving in Corporate America.",
+  "Sponsor Your Local Masjid: The Impact of Bulk Kufi Donations.",
+  "Why Breathable Knit Matters: The Science Behind Comfort.",
+  "Minimalism & Mindfulness: Why a Simple Wardrobe Helps You Focus on Prayer.",
+  "The Grooming Guide: How to Pair Your Kufi with a Well-Kept Beard.",
+  "Morning Rituals: 5 Habits for the Productive Muslim Professional in NYC.",
+  "Modernity Meets Tradition: Why You Don’t Have to Choose One Over the Other.",
+  "What Makes a 'Premium' Essential? Understanding Price vs. Value.",
+  "The Importance of Supporting Muslim-Owned Businesses in the West.",
+  "5 Reasons Why Our Knitted Cap is the Best Gift for Your Father.",
+  "Upgrade Your Prayer Corner: The Modern Essentials You Need.",
+  "Limited Edition Drops: Why Our Best-Sellers Sell Out in Chicago.",
+  "The Bundle Benefit: Why Buying the Set is Better for Your Wallet.",
+  "What Our US Customers Are Saying: 10 Real Reviews from New York.",
+  "The No-Regrets Purchase: Our Hassle-Free Shipping & Return Policy.",
+  "Why Our Essentials are the Perfect Welcome Gift for New Muslims.",
+  "Ready for Ramadan? Get Your Wardrobe Sorted Today.",
+  "Last Chance: Why You Need the Winter Essential Before the Next Freeze.",
+  "Bridging Indonesia & USA: The Ethical Trade Behind TRIMA AMAC.",
+  "Reseller Success Stories: How Local Bazaars Are Thriving.",
+  "Amazon FBA Prep: How We Ensure Quality in Every Kufi.",
+  "The $1.25 Advantage: Disrupting Islamic Retail Prices.",
+  "Why Pre-Packed Bundles Save You Time and Money.",
+  "TRIMA AMAC BRANDS: A Year in Review and What's Next."
+];
+
+const videoHooks = [
+  "Turn $1.25 into Profit! The Ultimate Eid Side Hustle 💸",
+  "Resellers Need This! Buy for $1.25, Sell 3 for $10.",
+  "How to Make Money This Ramadan: Kufi Bulk Hack",
+  "Don't Miss This Margin: 1,000 Kufis Ready for Resale",
+  "The Best ROI for Islamic Bazaars Right Now 📈",
+  "Stock Up Your Store: The $1,250 Bulk Kufi Secret",
+  "Sponsor Your Local Masjid: 1,000 Kufis Ready! 🕌",
+  "The Perfect Sadaqah Jariyah for Eid 2026",
+  "Masjid Board Members: Watch This Before Eid!",
+  "1,000 Smiles: The Ultimate Eid Kufi Giveaway",
+  "Dawah Prep: Equip Your Community for Only $1.25/ea",
+  "Looking to Donate? We Have the Perfect Bundle",
+  "1,000 Kufis for $1,250?! Yes, It's Real. 🤯",
+  "Stop Paying Retail: Wholesale Kufis Are Here!",
+  "$1.25 Each?! Inside Our Massive 1,000 Pack",
+  "10 Colors. 1,000 Pieces. Unbeatable Price.",
+  "The Most Breathable Kufis for a Summer Eid ☀️",
+  "Why This $1,250 Bundle is a No-Brainer Deal",
+  "U.S. Stock 🇺🇸 No Waiting for Overseas Shipping!",
+  "Last Minute Eid Restock? We Got You Covered.",
+  "Need Inventory FAST? 1,000 Kufis Ready to Ship Today 📦",
+  "The Eid Rush is On! Grab Your Bulk Pack Now",
+  "Skip the Wait: Premium Kufis Already in the USA",
+  "Running Out of Time? Get Kufis Delivered FAST!",
+  "POV: You Just Found the Best Kufi Wholesaler",
+  "What Does 1,000 Kufis Look Like? Let’s Find Out 👀",
+  "Don’t Scroll if You Need Eid Inventory! 🛑",
+  "Reply “1000 PACK” to Secure This Insane Deal 🤯",
+  "Behind the Scenes: Packing a 1,000 Kufi Order 📦",
+  "Watch This Before You Buy Your Eid Supplies!"
+];
+
+// --- DATA INITIALIZATION ---
+const generateInitialDays = () => {
+  const days = [];
+  for (let i = 1; i <= 30; i++) {
+    const igFBTemplate = `Title: ${videoHooks[i-1]}\n\nGet maximum comfort for your community's daily prayers. Our premium knit kufis are now available in a massive bulk bundle. Perfect for new entrepreneurs or masjid distribution!\n\n📦 1,000 kufis – $1,250 total ($1.25 each)\n🎨 10 colors/models (100 pcs per style) - Pre-packed!\n🇺🇸 U.S. stock – ready now\n\nReply “1000 PACK” to secure yours.\n💳 Zelle: amacbrands@gmail.com OR 1-708-506-7373\n🔗 bio.trimabrands.com\n#TrimaAmacBrands #BulkKufiBundle #KufiWholesale #EidPrep`;
+    
+    const ytWaTemplate = `${videoHooks[i-1]}\n\nReady to build a solid margin this season? 🌙 We just dropped a massive BULK kufi bundle!\n🧢 1,000 kufis – $1,250 total (Only $1.25 each!)\n✅ 10 colors/models (100 pcs/style)\n✅ 🇺🇸 U.S. stock – ready to ship!\n\nPro Tip: Sell 3 for $10 and watch your margin grow. 📈\n\n👇 HOW TO ORDER:\nReply “1000 PACK” to this message!\n🌐 trimabrands.com\n📞 1-708-506-7373`;
+
+    let dayData = {
+      id: i,
+      youtubeShort: { done: false, link: '' },
+      igFeed: { done: false, links: ['', ''] },
+      eduVideo: { done: false, link: '' },
+      igShort: { done: false, link: '' },
+      articles: { done: false, links: ['', '', ''] },
+      fbReels: { done: false, link: '' },
+      fbFeed: { done: false, links: ['', ''] },
+      notes: '',
+      captions: { 
+        ig: igFBTemplate, 
+        fb: igFBTemplate.replace('#BulkKufiBundle', '#EidSideHustle'), 
+        yt: ytWaTemplate.replace('to this message!', 'in the comments!'), 
+        wa: ytWaTemplate 
+      },
+      contentIdeas: { 
+        blog: blogTitles[i-1], 
+        videoHook: videoHooks[i-1], 
+        shortScript: `Title: Bulk Deals Part ${i}\nVisual: Stop-motion: Kufis falling onto a clean white background.\nText On-Screen: Top: "1,000 Kufis for $1,250" | Middle: "U.S. Stock" | Bottom: "DM to Order Today" + TRIMA AMAC Logo.\nCaption: Upgrade your daily wear. Get our top-tier Kufis in bulk! Secure yours before the convention or order right now. 👇\n🔗 bio.trimabrands.com` 
+      } 
+    };
+    days.push(dayData);
+  }
+  return days;
+};
+
+const initialIdeas = [
+  { id: 1, text: 'Ide Konten: Vlog proses packing 1000 kufi di gudang USA', date: '10 Mei 2026' },
+  { id: 2, text: 'Tutorial: Cara hitung profit margin untuk reseller Kufi', date: '12 Mei 2026' }
+];
+
+// --- STYLES ---
+const customStyles = `
+  @keyframes gradient-x {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .animate-gradient-x { background-size: 200% 200%; animation: gradient-x 3s ease infinite; }
+  @keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0px); }
+  }
+  .animate-float { animation: float 4s ease-in-out infinite; }
+  @keyframes slide-up-fade {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-slide-up { animation: slide-up-fade 0.4s ease-out forwards; }
+  @keyframes toast-slide {
+    0% { transform: translateX(100%); opacity: 0; }
+    10% { transform: translateX(0); opacity: 1; }
+    90% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(100%); opacity: 0; }
+  }
+  .animate-toast { animation: toast-slide 3s ease-in-out forwards; }
+  
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+`;
+
+export default function App() {
+  // --- STATE MANAGEMENT ---
+  const [daysData, setDaysData] = useState(() => {
+    const saved = localStorage.getItem('creatorHub_daysData_v4');
+    return saved ? JSON.parse(saved) : generateInitialDays();
+  });
+  
+  const [ideas, setIdeas] = useState(() => {
+    const saved = localStorage.getItem('creatorHub_ideas_v4');
+    return saved ? JSON.parse(saved) : initialIdeas;
+  });
+
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [selectedDay, setSelectedDay] = useState(null);
+  const [dayTabActive, setDayTabActive] = useState('tasks'); 
+  const [newIdea, setNewIdea] = useState('');
+  
+  // Date & Time State
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [campaignPeriod, setCampaignPeriod] = useState(() => {
+    return localStorage.getItem('creatorHub_campaign_v4') || 'B2B Wholesale - TRIMA AMAC';
+  });
+  
+  // Pomodoro Timer State
+  const [timerLeft, setTimerLeft] = useState(25 * 60);
+  const [isTimerActive, setIsTimerActive] = useState(false);
+  const [isBreak, setIsBreak] = useState(false);
+  
+  // Modals
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportText, setReportText] = useState('');
+  
+  const fileInputRef = useRef(null);
+  const [confirmDialog, setConfirmDialog] = useState({ isOpen: false, action: null });
+  const [toastMessage, setToastMessage] = useState(null);
+
+  // --- EFFECTS ---
+  useEffect(() => {
+    localStorage.setItem('creatorHub_daysData_v4', JSON.stringify(daysData));
+  }, [daysData]);
+
+  useEffect(() => {
+    localStorage.setItem('creatorHub_ideas_v4', JSON.stringify(ideas));
+  }, [ideas]);
+
+  useEffect(() => {
+    localStorage.setItem('creatorHub_campaign_v4', campaignPeriod);
+  }, [campaignPeriod]);
+
+  // Live Clock Effect
+  useEffect(() => {
+    const clockInterval = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(clockInterval);
+  }, []);
+
+  // Timer Effect
+  useEffect(() => {
+    let interval = null;
+    if (isTimerActive && timerLeft > 0) {
+      interval = setInterval(() => setTimerLeft(timerLeft - 1), 1000);
+    } else if (timerLeft === 0 && isTimerActive) {
+      new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3').play().catch(()=>console.log('Audio blocked'));
+      setIsTimerActive(false);
+      if (!isBreak) {
+        showToast("Waktu Fokus Selesai! Istirahat 5 menit.");
+        setTimerLeft(5 * 60);
+        setIsBreak(true);
+      } else {
+        showToast("Waktu Istirahat Selesai! Mari lanjut berkarya.");
+        setTimerLeft(25 * 60);
+        setIsBreak(false);
+      }
+    }
+    return () => clearInterval(interval);
+  }, [isTimerActive, timerLeft, isBreak]);
+
+  const toggleTimer = () => setIsTimerActive(!isTimerActive);
+  const resetTimer = () => {
+    setIsTimerActive(false);
+    setTimerLeft(isBreak ? 5 * 60 : 25 * 60);
+  };
+  const switchTimerMode = (mode) => {
+    setIsTimerActive(false);
+    setIsBreak(mode === 'break');
+    setTimerLeft(mode === 'break' ? 5 * 60 : 25 * 60);
+  }
+
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  const forceSaveData = () => {
+    localStorage.setItem('creatorHub_daysData_v4', JSON.stringify(daysData));
+    localStorage.setItem('creatorHub_ideas_v4', JSON.stringify(ideas));
+    localStorage.setItem('creatorHub_campaign_v4', campaignPeriod);
+    showToast("✓ Semua data berhasil disimpan!");
+  };
+
+  // --- DERIVED STATS & STREAK ---
+  const stats = useMemo(() => {
+    let totalTasks = 0;
+    let completedTasks = 0;
+    let currentStreak = 0;
+    let streakBroken = false;
+    
+    const platforms = { yt: 0, ig: 0, fb: 0, blog: 0 };
+    const maxPlatforms = { yt: 30, ig: 60, fb: 60, blog: 30 }; 
+
+    for (let i = 0; i < daysData.length; i++) {
+      const day = daysData[i];
+      const tasks = [day.youtubeShort, day.igFeed, day.eduVideo, day.igShort, day.articles, day.fbReels, day.fbFeed];
+      const isDayComplete = tasks.every(t => t.done);
+      
+      if (isDayComplete && !streakBroken) {
+        currentStreak++;
+      } else if (!isDayComplete && day.id <= currentTime.getDate()) { 
+         streakBroken = true;
+      }
+
+      tasks.forEach(task => {
+        totalTasks++;
+        if (task.done) completedTasks++;
+      });
+
+      if (day.youtubeShort.done) platforms.yt++;
+      if (day.igFeed.done) platforms.ig++;
+      if (day.igShort.done) platforms.ig++;
+      if (day.fbReels.done) platforms.fb++;
+      if (day.fbFeed.done) platforms.fb++;
+      if (day.articles.done) platforms.blog++;
+    }
+
+    return {
+      progress: Math.round((completedTasks / totalTasks) * 100) || 0,
+      completedTasks,
+      totalTasks,
+      platforms,
+      maxPlatforms,
+      streak: currentStreak
+    };
+  }, [daysData, currentTime]);
+
+  // --- HANDLERS ---
+  const handleToggleTask = (dayId, taskKey) => {
+    setDaysData(prev => prev.map(day => day.id === dayId ? { ...day, [taskKey]: { ...day[taskKey], done: !day[taskKey].done } } : day));
+  };
+
+  const handleLinkChange = (dayId, taskKey, index, value) => {
+    setDaysData(prev => prev.map(day => {
+      if (day.id === dayId) {
+        const updatedTask = { ...day[taskKey] };
+        if (index !== null) { updatedTask.links[index] = value; } else { updatedTask.link = value; }
+        return { ...day, [taskKey]: updatedTask };
+      }
+      return day;
+    }));
+  };
+
+  const handleNotesChange = (dayId, value) => {
+    setDaysData(prev => prev.map(day => day.id === dayId ? { ...day, notes: value } : day));
+  };
+
+  const addIdea = () => {
+    if (!newIdea.trim()) return;
+    const date = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    setIdeas([{ id: Date.now(), text: newIdea, date }, ...ideas]);
+    setNewIdea('');
+  };
+
+  const deleteIdea = (id) => setIdeas(ideas.filter(idea => idea.id !== id));
+
+  // --- DATA MANAGEMENT & EXPORTS ---
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify({ daysData, ideas }, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `CreatorHub_Backup.json`;
+    link.click();
+    showToast("Data backup (.json) berhasil diexport!");
+  };
+
+  // EXPORT EXCEL (CSV)
+  const exportToExcelCSV = () => {
+    // Escaping double quotes inside strings for CSV
+    const escapeCSV = (str) => `"${(str || '').replace(/"/g, '""')}"`;
+    
+    let csvContent = "Hari,YouTube Short Selesai,YouTube Short Link,IG Feed 1 Selesai,IG Feed 1 Link,IG Feed 2 Link,Edu Video Selesai,Edu Video Link,IG Short Selesai,IG Short Link,Artikel Selesai,Artikel 1,Artikel 2,Artikel 3,FB Reels Selesai,FB Reels Link,FB Feed Selesai,FB Feed 1,FB Feed 2,Ide Artikel Blog,Hook Video,Catatan Kreator\n";
+    
+    daysData.forEach(day => {
+      const row = [
+        day.id,
+        day.youtubeShort.done, day.youtubeShort.link,
+        day.igFeed.done, day.igFeed.links[0], day.igFeed.links[1],
+        day.eduVideo.done, day.eduVideo.link,
+        day.igShort.done, day.igShort.link,
+        day.articles.done, day.articles.links[0], day.articles.links[1], day.articles.links[2],
+        day.fbReels.done, day.fbReels.link,
+        day.fbFeed.done, day.fbFeed.links[0], day.fbFeed.links[1],
+        escapeCSV(day.contentIdeas.blog),
+        escapeCSV(day.contentIdeas.videoHook),
+        escapeCSV(day.notes)
+      ];
+      csvContent += row.join(",") + "\n";
+    });
+
+    // Adding BOM for Excel UTF-8 compatibility
+    const blob = new Blob(["\ufeff", csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `Laporan_Excel_${campaignPeriod.replace(/\s+/g, '_')}.csv`;
+    link.click();
+    showToast("Format Excel (.csv) berhasil diunduh!");
+  };
+
+  const importData = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const imported = JSON.parse(event.target.result);
+        if (imported.daysData) setDaysData(imported.daysData);
+        if (imported.ideas) setIdeas(imported.ideas);
+        showToast("Data berhasil diimport!");
+      } catch (err) { showToast("Error: Format file tidak valid."); }
+    };
+    reader.readAsText(file);
+    e.target.value = null;
+  };
+
+  const triggerReset = () => {
+    setConfirmDialog({
+      isOpen: true,
+      action: () => {
+        localStorage.removeItem('creatorHub_daysData_v4');
+        localStorage.removeItem('creatorHub_ideas_v4');
+        localStorage.removeItem('creatorHub_campaign_v4');
+        
+        setDaysData(generateInitialDays());
+        setIdeas([]);
+        setCampaignPeriod('B2B Wholesale - TRIMA AMAC');
+        
+        showToast("Berhasil! Sistem telah direset ke setelan awal.");
+        setConfirmDialog({ isOpen: false, action: null });
+      }
+    });
+  };
+
+  // --- REPORTS ---
+  const generateReportText = () => {
+    const dateStr = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(currentTime);
+    const report = `📋 LAPORAN PROGRES KONTEN MARKETING\nKlien/Project: ${campaignPeriod}\nTanggal Laporan: ${dateStr}\n--------------------------------------------------\n\n📊 RINGKASAN PERFORMA:\n• Total Penyelesaian Keseluruhan: ${stats.progress}% (${stats.completedTasks} dari ${stats.totalTasks} Tugas)\n• Konsistensi (Streak Berturut-turut): ${stats.streak} Hari\n\n📈 DETAIL DISTRIBUSI PLATFORM:\n• YouTube Shorts    : ${stats.platforms.yt} / ${stats.maxPlatforms.yt} Video Selesai\n• Instagram Feed/Reel: ${stats.platforms.ig} / ${stats.maxPlatforms.ig} Post Selesai\n• Facebook Post/Reel : ${stats.platforms.fb} / ${stats.maxPlatforms.fb} Post Selesai\n• Blog / Artikel SEO : ${stats.platforms.blog} / ${stats.maxPlatforms.blog} Artikel Selesai\n\nCatatan Tambahan Kreator:\n[Ketik pesan Anda di sini]\n\n--------------------------------------------------\nCreatorHub Pro`;
+    setReportText(report);
+    setReportModalOpen(true);
+  };
+
+  const downloadFull30DaysContent = () => {
+    let fullText = `====================================================\n`;
+    fullText += `MASTER PLAN KONTEN 30 HARI - TRIMA AMAC BRANDS\n`;
+    fullText += `Campaign: ${campaignPeriod}\n`;
+    fullText += `Tanggal Download: ${new Date().toLocaleDateString('id-ID')}\n`;
+    fullText += `====================================================\n\n`;
+
+    daysData.forEach(day => {
+      fullText += `----------------------------------------------------\n`;
+      fullText += `🟢 HARI KE-${day.id}\n`;
+      fullText += `----------------------------------------------------\n`;
+      
+      // Checklists
+      fullText += `[CHECKLIST TUGAS]\n`;
+      fullText += `- YouTube Short  : [${day.youtubeShort.done ? 'X' : ' '}] ${day.youtubeShort.link || '(Belum ada link)'}\n`;
+      fullText += `- IG Feed (2x)   : [${day.igFeed.done ? 'X' : ' '}] ${day.igFeed.links.join(' | ')}\n`;
+      fullText += `- Edu Video      : [${day.eduVideo.done ? 'X' : ' '}] ${day.eduVideo.link || '(Belum ada link)'}\n`;
+      fullText += `- IG Short       : [${day.igShort.done ? 'X' : ' '}] ${day.igShort.link || '(Belum ada link)'}\n`;
+      fullText += `- Artikel (3x)   : [${day.articles.done ? 'X' : ' '}] ${day.articles.links.join(' | ')}\n`;
+      fullText += `- FB Reels       : [${day.fbReels.done ? 'X' : ' '}] ${day.fbReels.link || '(Belum ada link)'}\n`;
+      fullText += `- FB Feed (2x)   : [${day.fbFeed.done ? 'X' : ' '}] ${day.fbFeed.links.join(' | ')}\n\n`;
+
+      // Content Ideas
+      fullText += `[ARAHAN KONTEN]\n`;
+      fullText += `• Ide Artikel Blog : ${day.contentIdeas.blog}\n`;
+      fullText += `• Hook Video Utama : ${day.contentIdeas.videoHook}\n`;
+      fullText += `• Script Short     :\n${day.contentIdeas.shortScript}\n\n`;
+
+      // Captions
+      fullText += `[BANK CAPTION]\n`;
+      fullText += `> INSTAGRAM:\n${day.captions.ig}\n\n`;
+      fullText += `> FACEBOOK:\n${day.captions.fb}\n\n`;
+      fullText += `> YOUTUBE:\n${day.captions.yt}\n\n`;
+      fullText += `> WHATSAPP:\n${day.captions.wa}\n\n`;
+      
+      fullText += `Catatan Kreator: ${day.notes || '-'}\n\n\n`;
+    });
+
+    const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `MasterPlan_30Hari_${campaignPeriod.replace(/\s+/g, '_')}.txt`;
+    link.click();
+    showToast("File Master Plan 30 Hari berhasil diunduh!");
+  };
+
+  // EXPORT PER HARI
+  const downloadDailyReport = (day) => {
+    let dailyText = `====================================================\n`;
+    dailyText += `LAPORAN TUGAS & KONTEN HARIAN - TRIMA AMAC BRANDS\n`;
+    dailyText += `HARI KE-${day.id} | Campaign: ${campaignPeriod}\n`;
+    dailyText += `====================================================\n\n`;
+    
+    dailyText += `[CHECKLIST TUGAS]\n`;
+    dailyText += `- YouTube Short  : [${day.youtubeShort.done ? 'Selesai' : 'Belum'}] ${day.youtubeShort.link || ''}\n`;
+    dailyText += `- IG Feed (2x)   : [${day.igFeed.done ? 'Selesai' : 'Belum'}] ${day.igFeed.links.join(' | ')}\n`;
+    dailyText += `- Edu Video      : [${day.eduVideo.done ? 'Selesai' : 'Belum'}] ${day.eduVideo.link || ''}\n`;
+    dailyText += `- IG Short       : [${day.igShort.done ? 'Selesai' : 'Belum'}] ${day.igShort.link || ''}\n`;
+    dailyText += `- Artikel (3x)   : [${day.articles.done ? 'Selesai' : 'Belum'}] ${day.articles.links.join(' | ')}\n`;
+    dailyText += `- FB Reels       : [${day.fbReels.done ? 'Selesai' : 'Belum'}] ${day.fbReels.link || ''}\n`;
+    dailyText += `- FB Feed (2x)   : [${day.fbFeed.done ? 'Selesai' : 'Belum'}] ${day.fbFeed.links.join(' | ')}\n\n`;
+
+    dailyText += `[ARAHAN KONTEN]\n`;
+    dailyText += `• Ide Artikel Blog : ${day.contentIdeas.blog}\n`;
+    dailyText += `• Hook Video Utama : ${day.contentIdeas.videoHook}\n`;
+    dailyText += `• Script Short     :\n${day.contentIdeas.shortScript}\n\n`;
+
+    dailyText += `[CATATAN KREATOR]\n${day.notes || 'Tidak ada catatan untuk hari ini.'}\n`;
+
+    const blob = new Blob([dailyText], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Laporan_Hari_${day.id}_${campaignPeriod.replace(/\s+/g, '_')}.txt`;
+    link.click();
+    showToast(`Laporan Hari Ke-${day.id} berhasil diunduh!`);
+  };
+
+  // COPY FORMAT WA HARIAN
+  const copyWADailyReport = (day) => {
+    const formattedDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(currentTime);
+    
+    // Tally completed tasks for this specific day
+    const tasks = [day.youtubeShort, day.igFeed, day.eduVideo, day.igShort, day.articles, day.fbReels, day.fbFeed];
+    const completed = tasks.filter(t => t.done).length;
+    const total = tasks.length;
+    const isAllDone = completed === total;
+
+    let waText = `*LAPORAN PROGRES HARIAN - KONTEN MARKETING* 🚀\n`;
+    waText += `*Klien:* ${campaignPeriod}\n`;
+    waText += `*Hari ke-${day.id}* | _Tanggal: ${formattedDate}_\n\n`;
+    
+    waText += `*✅ STATUS CHECKLIST TUGAS (${completed}/${total}):*\n`;
+    waText += `• YouTube Short: ${day.youtubeShort.done ? '✅ Selesai' : '⏳ Proses'}\n`;
+    waText += `• IG Feed (2x): ${day.igFeed.done ? '✅ Selesai' : '⏳ Proses'}\n`;
+    waText += `• Edu Video: ${day.eduVideo.done ? '✅ Selesai' : '⏳ Proses'}\n`;
+    waText += `• IG Short: ${day.igShort.done ? '✅ Selesai' : '⏳ Proses'}\n`;
+    waText += `• Artikel (3x): ${day.articles.done ? '✅ Selesai' : '⏳ Proses'}\n`;
+    waText += `• FB Reels: ${day.fbReels.done ? '✅ Selesai' : '⏳ Proses'}\n`;
+    waText += `• FB Feed (2x): ${day.fbFeed.done ? '✅ Selesai' : '⏳ Proses'}\n\n`;
+
+    waText += `*💡 REFERENSI KONTEN HARI INI:*\n`;
+    waText += `- *Topik Blog:* ${day.contentIdeas.blog}\n`;
+    waText += `- *Hook Video:* ${day.contentIdeas.videoHook}\n\n`;
+
+    waText += `*📝 CATATAN KREATOR:*\n`;
+    waText += `_${day.notes || 'Semua jadwal konten hari ini berjalan lancar. Sedang dalam tahap optimasi.'}_\n\n`;
+    
+    if (isAllDone) {
+      waText += `_Alhamdulillah seluruh target konten untuk hari ini telah tuntas 100%!_ 🎉\n`;
+    }
+
+    navigator.clipboard.writeText(waText);
+    showToast("Format WA Laporan Harian berhasil disalin!");
+  };
+
+  const copyClientReport = () => {
+    navigator.clipboard.writeText(reportText);
+    showToast("Teks laporan ringkas berhasil disalin!");
+  };
+  const downloadClientReport = () => {
+    const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Laporan_Progres_${campaignPeriod.replace(/\s+/g, '_')}.txt`;
+    link.click();
+    showToast("Laporan `.txt` berhasil diunduh!");
+  };
+
+  // --- COMPONENTS ---
+  const SidebarItem = ({ icon: Icon, label, id, badge }) => (
+    <button
+      onClick={() => setActiveTab(id)}
+      className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-300 mb-2 ${
+        activeTab === id 
+          ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-200' 
+          : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 font-medium'
+      }`}
+    >
+      <div className="flex items-center space-x-3">
+        <Icon size={20} className={activeTab === id ? 'animate-pulse' : ''} />
+        <span>{label}</span>
+      </div>
+      {badge && <span className={`text-xs font-bold px-2 py-1 rounded-md ${activeTab === id ? 'bg-white/20 text-white' : 'bg-red-100 text-red-500'}`}>{badge}</span>}
+    </button>
+  );
+
+  const CopyButtonFull = ({ text, label }) => {
+    const [copied, setCopied] = useState(false);
+    return (
+      <button 
+        onClick={() => {
+          navigator.clipboard.writeText(text);
+          setCopied(true);
+          showToast(`${label} berhasil disalin!`);
+          setTimeout(() => setCopied(false), 2000);
+        }}
+        className="flex items-center space-x-2 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg text-sm font-bold transition-colors"
+      >
+        {copied ? <Check size={16} /> : <Copy size={16} />}
+        <span>{copied ? 'Tersalin' : 'Copy'}</span>
+      </button>
+    );
+  };
+
+  // Formatting Date & Time for Header
+  const formattedDate = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(currentTime);
+  const formattedTime = currentTime.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+  return (
+    <>
+      <style>{customStyles}</style>
+      <div className="flex h-screen bg-slate-50 text-slate-800 overflow-hidden font-sans selection:bg-indigo-200 relative">
+        
+        {/* --- SIDEBAR --- */}
+        <div className="w-72 bg-white border-r border-slate-200 p-6 flex flex-col relative z-10 shadow-sm overflow-y-auto pb-24 custom-scrollbar">
+          <div className="flex items-center space-x-3 mb-10 mt-2">
+            <div className="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center shadow-lg shadow-slate-200 overflow-hidden relative group">
+               <div className="absolute inset-0 bg-gradient-to-br from-red-600 to-black opacity-80 group-hover:opacity-100 transition-opacity"></div>
+               <ImageIcon className="text-white relative z-10" size={24} />
+            </div>
+            <div className="flex-1">
+              <h1 className="text-lg font-extrabold text-slate-900 leading-tight">Creator<span className="text-indigo-500">Hub</span></h1>
+              <input 
+                type="text" 
+                value={campaignPeriod}
+                onChange={(e) => setCampaignPeriod(e.target.value)}
+                className="text-xs font-bold text-slate-400 bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-indigo-300 w-full rounded mt-0.5 truncate"
+                title="Klik untuk mengedit Nama Project/Kampanye"
+              />
+            </div>
+          </div>
+
+          <nav className="flex-1">
+            <SidebarItem icon={LayoutDashboard} label="Dashboard" id="dashboard" />
+            <SidebarItem icon={CalendarDays} label="Checklist 30 Hari" id="calendar" />
+            <SidebarItem icon={Lightbulb} label="Brankas Ide" id="ideas" />
+            <SidebarItem icon={Timer} label="Fokus Timer" id="timer" badge={isTimerActive ? "Aktif" : null} />
+          </nav>
+
+          <div className="mt-auto pt-6 border-t border-slate-100 space-y-2">
+            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Export & Backup</h4>
+            
+            <button onClick={downloadFull30DaysContent} className="w-full flex items-center justify-center space-x-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 mb-2">
+              <FileIcon size={16} /> <span>Download Master 30 Hari</span>
+            </button>
+
+            {/* NEW: EXCEL EXPORT BUTTON IN SIDEBAR */}
+            <button onClick={exportToExcelCSV} className="w-full flex items-center justify-center space-x-2 px-4 py-3 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 transition-all shadow-sm mb-4">
+              <FileSpreadsheet size={16} /> <span>Download format Excel (.csv)</span>
+            </button>
+            
+            <button onClick={forceSaveData} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-colors border border-transparent hover:border-indigo-100">
+              <Save size={16} className="text-indigo-500" /> <span className="font-bold">Simpan Progress</span>
+            </button>
+
+            <button onClick={exportData} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+              <Download size={16} /> <span>Export JSON (Backup System)</span>
+            </button>
+            
+            <button onClick={() => fileInputRef.current.click()} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+              <Upload size={16} /> <span>Import JSON (Restore)</span>
+            </button>
+            <input type="file" accept=".json" ref={fileInputRef} onChange={importData} className="hidden" />
+            
+            <button onClick={triggerReset} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 transition-colors mt-4">
+              <RotateCcw size={16} /> <span>Reset Semua Data</span>
+            </button>
+          </div>
+        </div>
+
+        {/* --- MAIN CONTENT --- */}
+        <div className="flex-1 overflow-y-auto relative scroll-smooth bg-slate-50/50 pb-32 custom-scrollbar">
+          <div className="p-10 max-w-7xl mx-auto relative z-10 min-h-full">
+            
+            {/* Header Area with Live Clock & Date */}
+            <div className="flex justify-between items-start mb-10 animate-slide-up">
+              <div>
+                <div className="flex items-center space-x-3 text-sm font-bold text-indigo-500 mb-2 bg-indigo-50 inline-flex px-3 py-1.5 rounded-lg">
+                  <Calendar size={16} />
+                  <span>{formattedDate}</span>
+                  <span className="text-slate-300">|</span>
+                  <Clock size={16} />
+                  <span>{formattedTime} WIB</span>
+                </div>
+                <h2 className="text-4xl font-extrabold tracking-tight mb-2 text-slate-800">
+                  Dashboard <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-pink-500 animate-gradient-x">Kreator</span> 🚀
+                </h2>
+                <p className="text-slate-500 font-medium">Tetap fokus, konsisten, dan kelola konten dalam satu tempat.</p>
+              </div>
+              
+              <div className="flex items-center space-x-4">
+                {/* Floating Save Button on Header */}
+                <button onClick={forceSaveData} className="bg-white border border-slate-200 text-slate-600 px-5 py-3 rounded-2xl shadow-sm hover:shadow-md hover:border-indigo-300 hover:text-indigo-600 font-bold flex items-center space-x-2 transition-all">
+                  <Save size={20} /> <span>Simpan</span>
+                </button>
+                {/* Streak Counter */}
+                <div className="bg-white px-6 py-3 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-3">
+                  <div className={`p-2 rounded-full ${stats.streak > 0 ? 'bg-orange-100 text-orange-500' : 'bg-slate-100 text-slate-400'}`}>
+                    <Flame size={24} className={stats.streak > 0 ? 'animate-pulse' : ''} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">Konsistensi</p>
+                    <div className="text-2xl font-extrabold text-slate-800 leading-none">{stats.streak} Hari</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* --- DASHBOARD VIEW --- */}
+            {activeTab === 'dashboard' && (
+              <div className="space-y-8 animate-slide-up">
+                
+                {/* Progress & Client Report Box */}
+                <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-xl font-bold text-slate-800 flex items-center">
+                        <TrendingUp className="mr-2 text-indigo-500" /> Overal Performance
+                      </h3>
+                      <div className="text-2xl font-extrabold text-slate-800">{stats.progress}%</div>
+                    </div>
+                    <div className="w-full bg-slate-100 rounded-full h-4 mb-2 overflow-hidden shadow-inner">
+                      <div className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 h-4 rounded-full transition-all duration-1000 ease-out relative" style={{ width: `${stats.progress}%` }}>
+                        <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+                      </div>
+                    </div>
+                    <p className="text-sm text-slate-500 font-medium">Anda telah menyelesaikan <span className="font-bold text-indigo-600">{stats.completedTasks} dari {stats.totalTasks}</span> target konten kampanye bulan ini.</p>
+                  </div>
+                  
+                  {/* Download Reports Area */}
+                  <div className="lg:border-l border-slate-100 lg:pl-8 flex flex-col gap-3 justify-center">
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider text-center lg:text-left">Export & Laporan Klien</p>
+                    
+                    <button 
+                      onClick={exportToExcelCSV}
+                      className="flex items-center justify-center space-x-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-5 py-3 rounded-xl font-bold transition-all border border-emerald-200"
+                    >
+                      <FileSpreadsheet size={18} />
+                      <span>Download Format Excel</span>
+                    </button>
+
+                    <button 
+                      onClick={downloadFull30DaysContent}
+                      className="flex items-center justify-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl font-bold transition-all shadow-lg shadow-indigo-200 hover:-translate-y-0.5"
+                    >
+                      <FileIcon size={18} />
+                      <span>Download Tugas & Konten 30 Hari</span>
+                    </button>
+                    
+                    <button 
+                      onClick={generateReportText}
+                      className="flex items-center justify-center space-x-2 text-slate-500 hover:text-indigo-600 text-sm font-bold transition-all mt-1"
+                    >
+                      <FileOutput size={16} />
+                      <span>Pratinjau Ringkasan Laporan (.txt)</span>
+                    </button>
+                  </div>
+                </div>
+
+                <h3 className="text-xl font-bold text-slate-800 mt-10 mb-4">Distribusi Target Platform</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {[
+                    { name: 'YouTube', icon: Youtube, count: stats.platforms.yt, max: stats.maxPlatforms.yt, color: 'text-red-600', bg: 'bg-red-500', lightBg: 'bg-red-50' },
+                    { name: 'Instagram', icon: Instagram, count: stats.platforms.ig, max: stats.maxPlatforms.ig, color: 'text-pink-600', bg: 'bg-pink-500', lightBg: 'bg-pink-50' },
+                    { name: 'Facebook', icon: Facebook, count: stats.platforms.fb, max: stats.maxPlatforms.fb, color: 'text-blue-600', bg: 'bg-blue-500', lightBg: 'bg-blue-50' },
+                    { name: 'Blog/Artikel', icon: FileText, count: stats.platforms.blog, max: stats.maxPlatforms.blog, color: 'text-emerald-600', bg: 'bg-emerald-500', lightBg: 'bg-emerald-50' },
+                  ].map((stat, idx) => (
+                    <div key={idx} className={`bg-white border border-slate-200 shadow-sm rounded-2xl p-6 animate-slide-up hover:shadow-md transition-shadow`} style={{animationDelay: `${idx * 0.1}s`}}>
+                      <div className="flex justify-between items-start mb-4">
+                        <div className={`p-3 rounded-xl ${stat.lightBg} ${stat.color}`}>
+                          <stat.icon size={24} />
+                        </div>
+                        <span className="text-3xl font-extrabold text-slate-800">{stat.count} <span className="text-lg text-slate-300">/ {stat.max}</span></span>
+                      </div>
+                      <h4 className="text-slate-600 font-bold">{stat.name}</h4>
+                      <div className="w-full bg-slate-100 rounded-full h-2 mt-4 shadow-inner">
+                         <div className={`${stat.bg} h-2 rounded-full transition-all duration-1000`} style={{width: `${(stat.count / stat.max) * 100}%`}}></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* --- CALENDAR/CHECKLIST VIEW --- */}
+            {activeTab === 'calendar' && (
+              <div className="animate-slide-up pb-20">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                  <div className="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm flex items-start space-x-3 flex-1">
+                    <Info size={20} className="text-indigo-500 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm text-slate-600 font-medium">Klik pada salah satu hari untuk membuka <span className="font-bold text-slate-800">Checklist Tugas, Arahan Script Video, dan Bank Caption</span>.</p>
+                  </div>
+                  
+                  <div className="flex gap-2 flex-shrink-0">
+                    <button onClick={exportToExcelCSV} className="bg-white border border-slate-200 hover:bg-emerald-50 text-emerald-600 px-4 py-4 rounded-2xl font-bold transition-all shadow-sm flex items-center space-x-2" title="Download Excel (.csv)">
+                      <FileSpreadsheet size={20} />
+                    </button>
+                    <button onClick={downloadFull30DaysContent} className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-4 rounded-2xl font-bold transition-all shadow-lg shadow-indigo-200 flex items-center space-x-2">
+                      <Download size={20} /> <span>Download Master Plan 30 Hari</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                  {daysData.map((day, idx) => {
+                    const tasks = [day.youtubeShort, day.igFeed, day.eduVideo, day.igShort, day.articles, day.fbReels, day.fbFeed];
+                    const completed = tasks.filter(t => t.done).length;
+                    const isFullyDone = completed === tasks.length;
+                    const isStarted = completed > 0;
+
+                    return (
+                      <button
+                        key={day.id}
+                        onClick={() => { setSelectedDay(day); setDayTabActive('tasks'); }}
+                        className={`relative p-5 rounded-2xl text-left transition-all duration-300 border overflow-hidden group hover:-translate-y-1 ${
+                          isFullyDone 
+                            ? 'bg-emerald-50 border-emerald-300 shadow-[0_4px_15px_rgba(16,185,129,0.15)]' 
+                            : isStarted
+                              ? 'bg-indigo-50/50 border-indigo-200 shadow-sm'
+                              : 'bg-white border-slate-200 shadow-sm hover:border-slate-400'
+                        }`}
+                        style={{animationDelay: `${(idx % 6) * 0.05}s`}}
+                      >
+                        {isFullyDone && <div className="absolute top-0 right-0 w-16 h-16 bg-emerald-400/10 blur-xl rounded-full"></div>}
+                        <h4 className={`text-xl font-extrabold mb-1 ${isFullyDone ? 'text-emerald-600' : 'text-slate-700'}`}>Hari {day.id}</h4>
+                        <div className="flex items-center space-x-1 text-xs font-semibold mt-2">
+                          <CheckCircle2 size={12} className={isFullyDone ? 'text-emerald-500' : (isStarted ? 'text-indigo-400' : 'text-slate-400')} />
+                          <span className={isFullyDone ? 'text-emerald-600' : 'text-slate-500'}>{completed}/{tasks.length} Selesai</span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* --- TIMER POMODORO VIEW --- */}
+            {activeTab === 'timer' && (
+              <div className="max-w-2xl mx-auto animate-slide-up text-center">
+                <div className="bg-white shadow-lg shadow-indigo-100 border border-slate-200 rounded-[3rem] p-12 relative overflow-hidden">
+                  <div className="absolute top-[-50%] left-[-10%] w-[80%] h-[80%] bg-indigo-50 rounded-full blur-[100px] pointer-events-none"></div>
+                  
+                  <div className="relative z-10">
+                    <h3 className="text-2xl font-extrabold text-slate-800 mb-2">Mode Fokus Kreator</h3>
+                    <p className="text-slate-500 mb-10 font-medium">Gunakan metode 25 menit kerja, 5 menit istirahat untuk penulisan artikel dan editing video.</p>
+
+                    <div className="flex justify-center space-x-4 mb-8">
+                      <button onClick={() => switchTimerMode('work')} className={`px-6 py-2 rounded-full font-bold transition-all ${!isBreak ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>Kerja (25m)</button>
+                      <button onClick={() => switchTimerMode('break')} className={`px-6 py-2 rounded-full font-bold transition-all ${isBreak ? 'bg-emerald-500 text-white shadow-md' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>Istirahat (5m)</button>
+                    </div>
+
+                    <div className="text-8xl font-black text-slate-800 tabular-nums tracking-tighter mb-12">
+                      {String(Math.floor(timerLeft / 60)).padStart(2, '0')}:{String(timerLeft % 60).padStart(2, '0')}
+                    </div>
+
+                    <div className="flex justify-center space-x-6">
+                      <button 
+                        onClick={toggleTimer}
+                        className={`w-20 h-20 rounded-full flex items-center justify-center text-white transition-all shadow-xl hover:scale-105 ${isTimerActive ? 'bg-red-500 shadow-red-200' : 'bg-indigo-600 shadow-indigo-200'}`}
+                      >
+                        {isTimerActive ? <Pause size={32} fill="currentColor" /> : <Play size={32} fill="currentColor" className="ml-2" />}
+                      </button>
+                      <button 
+                        onClick={resetTimer}
+                        className="w-20 h-20 rounded-full flex items-center justify-center bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all"
+                      >
+                        <Square size={24} fill="currentColor" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* --- IDEAS VIEW --- */}
+            {activeTab === 'ideas' && (
+              <div className="max-w-3xl animate-slide-up pb-20">
+                <div className="bg-white shadow-sm border border-slate-200 rounded-3xl p-8">
+                  <div className="flex items-center space-x-3 mb-6">
+                    <div className="p-3 bg-amber-100 text-amber-500 rounded-xl">
+                      <Lightbulb size={24} />
+                    </div>
+                    <h3 className="text-2xl font-extrabold text-slate-800">Brankas Ide Spontan</h3>
+                  </div>
+
+                  <div className="flex space-x-3 mb-8">
+                    <input 
+                      type="text" 
+                      value={newIdea}
+                      onChange={(e) => setNewIdea(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && addIdea()}
+                      placeholder="Ada ide brilian baru saat di jalan? Ketik di sini..."
+                      className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-5 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-400 transition-all shadow-inner"
+                    />
+                    <button onClick={addIdea} className="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-xl font-bold transition-colors flex items-center shadow-lg shadow-indigo-200 flex-shrink-0">
+                      <Plus size={20} className="mr-2" /> Simpan
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    {ideas.map((idea, idx) => (
+                      <div key={idea.id} className="group bg-white hover:bg-slate-50 border border-slate-100 hover:border-slate-300 rounded-2xl p-5 flex items-start justify-between transition-all shadow-sm" style={{animation: `slide-up-fade 0.3s ease-out ${idx * 0.05}s forwards`, opacity: 0}}>
+                        <div>
+                          <p className="text-slate-800 font-semibold text-lg mb-1">{idea.text}</p>
+                          <p className="text-xs font-medium text-slate-400">{idea.date}</p>
+                        </div>
+                        <button onClick={() => deleteIdea(idea.id)} className="text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all p-2 rounded-lg">
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+
+        {/* --- REPORT PREVIEW MODAL --- */}
+        {reportModalOpen && (
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl animate-slide-up flex flex-col max-h-[90vh]">
+              <div className="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 className="text-xl font-bold text-slate-800 flex items-center">
+                  <FileOutput className="mr-2 text-indigo-500" /> Pratinjau Laporan Klien
+                </h3>
+                <button onClick={() => setReportModalOpen(false)} className="p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-500 transition-colors">
+                  <X size={20} />
+                </button>
+              </div>
+              <div className="p-6 overflow-y-auto bg-slate-50 flex-1">
+                <p className="text-sm text-slate-500 font-medium mb-3 flex items-center">
+                  <Edit3 size={16} className="mr-2" /> Anda dapat mengedit teks di bawah sebelum disalin atau diunduh.
+                </p>
+                <textarea 
+                  value={reportText}
+                  onChange={(e) => setReportText(e.target.value)}
+                  className="w-full h-[40vh] bg-white border border-slate-200 rounded-xl p-4 text-sm text-slate-700 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none shadow-inner leading-relaxed"
+                />
+              </div>
+              <div className="p-6 border-t border-slate-100 flex justify-end space-x-3 bg-white rounded-b-3xl">
+                <button onClick={copyClientReport} className="px-6 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 transition-colors flex items-center">
+                  <Copy size={18} className="mr-2" /> Copy Teks
+                </button>
+                <button onClick={downloadClientReport} className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-colors shadow-lg shadow-indigo-200 flex items-center">
+                  <Download size={18} className="mr-2" /> Download .txt
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* --- DAY DETAIL SLIDEOVER (MODAL) --- */}
+        {selectedDay && (
+          <>
+            <div className="fixed inset-0 bg-slate-900/30 backdrop-blur-sm z-40 transition-opacity" onClick={() => setSelectedDay(null)}></div>
+            <div className="fixed right-0 top-0 bottom-0 w-full max-w-xl bg-white border-l border-slate-200 shadow-2xl z-50 flex flex-col animate-slide-up">
+              
+              <div className="p-6 border-b border-slate-100 bg-white/95 backdrop-blur-xl sticky top-0 z-10 flex-shrink-0">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <div className="flex items-center space-x-2 mb-1">
+                      <span className="px-2.5 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-md tracking-wider">TUGAS & KONTEN</span>
+                    </div>
+                    <h2 className="text-3xl font-extrabold text-slate-800">Hari Ke-{selectedDay.id}</h2>
+                  </div>
+                  <button onClick={() => setSelectedDay(null)} className="p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-500 hover:text-slate-800 transition-colors">
+                    <X size={24} />
+                  </button>
+                </div>
+
+                {/* NEW: Daily Export Action Bar */}
+                <div className="flex gap-2 mb-4 mt-2">
+                  <button 
+                    onClick={() => copyWADailyReport(selectedDay)}
+                    className="flex-1 bg-[#25D366] hover:bg-[#1ebd5a] text-white py-2 px-3 rounded-lg text-xs md:text-sm font-bold flex items-center justify-center space-x-1.5 transition-colors shadow-sm"
+                  >
+                    <Smartphone size={16} /> <span>Copy Laporan WA</span>
+                  </button>
+                  <button 
+                    onClick={() => downloadDailyReport(selectedDay)}
+                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-3 rounded-lg text-xs md:text-sm font-bold flex items-center justify-center space-x-1.5 transition-colors border border-slate-200"
+                  >
+                    <Download size={16} /> <span>Download Harian (.txt)</span>
+                  </button>
+                </div>
+
+                {/* Sub-Navigation for Day Detail */}
+                <div className="flex bg-slate-100 p-1 rounded-xl">
+                  <button onClick={() => setDayTabActive('tasks')} className={`flex-1 py-2 text-xs md:text-sm font-bold rounded-lg transition-all ${dayTabActive === 'tasks' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+                    Checklist
+                  </button>
+                  <button onClick={() => setDayTabActive('ideas')} className={`flex-1 py-2 text-xs md:text-sm font-bold rounded-lg transition-all ${dayTabActive === 'ideas' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+                    Arahan / Script
+                  </button>
+                  <button onClick={() => setDayTabActive('captions')} className={`flex-1 py-2 text-xs md:text-sm font-bold rounded-lg transition-all ${dayTabActive === 'captions' ? 'bg-white text-pink-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+                    Bank Caption
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-6 overflow-y-auto flex-1 custom-scrollbar bg-slate-50/30 pb-40">
+                
+                {/* --- TAB: TASKS --- */}
+                {dayTabActive === 'tasks' && (
+                  <div className="space-y-4 animate-slide-up">
+                    <div className="grid gap-4">
+                      {[
+                        { key: 'youtubeShort', label: 'Upload Short Youtube', icon: Youtube, color: 'bg-red-500' },
+                        { key: 'igFeed', label: 'Membuat 2 Feed Image', icon: Instagram, color: 'bg-pink-500', isMulti: true },
+                        { key: 'eduVideo', label: 'Membuat Video Edukasi', icon: Video, color: 'bg-blue-400' },
+                        { key: 'igShort', label: 'Upload Short IG', icon: Instagram, color: 'bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-500' },
+                        { key: 'articles', label: 'Menulis 3 Artikel', icon: FileText, color: 'bg-emerald-500', isMulti: true },
+                        { key: 'fbReels', label: 'FB Reels', icon: Facebook, color: 'bg-blue-600' },
+                        { key: 'fbFeed', label: 'FB Feed Image', icon: Facebook, color: 'bg-blue-600', isMulti: true }
+                      ].map(task => (
+                        <div key={task.key} className={`p-4 rounded-xl border transition-all duration-300 ${selectedDay[task.key].done ? 'bg-emerald-50 border-emerald-200/50' : 'bg-white border-slate-200 hover:border-indigo-300'}`}>
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-3">
+                              <div className={`p-2 rounded-lg ${task.color} bg-opacity-15 text-slate-700`}><task.icon size={18} className={task.color.replace('bg-', 'text-')} /></div>
+                              <span className={`font-semibold ${selectedDay[task.key].done ? 'text-slate-400 line-through' : 'text-slate-800'}`}>{task.label}</span>
+                            </div>
+                            <button onClick={() => handleToggleTask(selectedDay.id, task.key)} className="focus:outline-none">
+                              {selectedDay[task.key].done ? <CheckCircle2 size={24} className="text-emerald-500" /> : <Circle size={24} className="text-slate-300 hover:text-indigo-400" />}
+                            </button>
+                          </div>
+                          <div className="space-y-2 pl-11">
+                            {task.isMulti ? (
+                              selectedDay[task.key].links.map((link, idx) => (
+                                <div key={idx} className="flex items-center space-x-2">
+                                  <LinkIcon size={14} className="text-slate-400" />
+                                  <input type="text" placeholder={`Link ${idx + 1}`} value={link} onChange={(e) => handleLinkChange(selectedDay.id, task.key, idx, e.target.value)} className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+                                </div>
+                              ))
+                            ) : (
+                              <div className="flex items-center space-x-2">
+                                <LinkIcon size={14} className="text-slate-400" />
+                                <input type="text" placeholder="Paste link..." value={selectedDay[task.key].link} onChange={(e) => handleLinkChange(selectedDay.id, task.key, null, e.target.value)} className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-8">
+                      <h4 className="text-lg font-bold text-slate-700 mb-3 flex items-center"><FileText size={18} className="mr-2 text-indigo-500" /> Catatan Harian (Kirim ke Klien)</h4>
+                      <textarea 
+                        value={selectedDay.notes} 
+                        onChange={(e) => handleNotesChange(selectedDay.id, e.target.value)} 
+                        placeholder="Tulis pesan atau progres hari ini. Catatan ini akan terikut saat Anda menyalin laporan Format WA..." 
+                        className="w-full h-32 bg-white border border-slate-200 rounded-xl p-4 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-100 resize-none shadow-inner"
+                      ></textarea>
+                    </div>
+                  </div>
+                )}
+
+                {/* --- TAB: NEW CONTENT IDEAS/SCRIPTS --- */}
+                {dayTabActive === 'ideas' && (
+                  <div className="space-y-6 animate-slide-up">
+                    <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-4 flex items-start space-x-3 mb-2">
+                      <Lightbulb size={20} className="text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <p className="text-sm text-emerald-900">Arahan konten ini diambil otomatis dari file Dokumen Strategi PRD TRIMA AMAC Anda.</p>
+                    </div>
+
+                    {selectedDay.contentIdeas?.blog && (
+                      <>
+                        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                          <div className="bg-slate-50 border-b border-slate-100 px-4 py-3 flex justify-between items-center">
+                            <h4 className="font-bold flex items-center text-slate-700"><FileText size={16} className="mr-2 text-emerald-500" /> Ide Artikel Blog</h4>
+                            <CopyButtonFull text={selectedDay.contentIdeas.blog} label="Ide Blog" />
+                          </div>
+                          <div className="p-4 bg-white"><p className="text-sm font-medium text-slate-700">{selectedDay.contentIdeas.blog}</p></div>
+                        </div>
+
+                        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                          <div className="bg-slate-50 border-b border-slate-100 px-4 py-3 flex justify-between items-center">
+                            <h4 className="font-bold flex items-center text-slate-700"><Video size={16} className="mr-2 text-blue-500" /> Hook Video Utama</h4>
+                            <CopyButtonFull text={selectedDay.contentIdeas.videoHook} label="Hook Video" />
+                          </div>
+                          <div className="p-4 bg-white"><p className="text-sm font-medium text-slate-700">{selectedDay.contentIdeas.videoHook}</p></div>
+                        </div>
+
+                        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                          <div className="bg-slate-50 border-b border-slate-100 px-4 py-3 flex justify-between items-center">
+                            <h4 className="font-bold flex items-center text-slate-700"><Youtube size={16} className="mr-2 text-red-500" /> Script Video Pendek</h4>
+                            <CopyButtonFull text={selectedDay.contentIdeas.shortScript} label="Script" />
+                          </div>
+                          <div className="p-4 bg-white"><pre className="whitespace-pre-wrap font-sans text-sm text-slate-700 leading-relaxed">{selectedDay.contentIdeas.shortScript}</pre></div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+                  
+                {/* --- TAB: CAPTION BANK --- */}
+                {dayTabActive === 'captions' && (
+                  <div className="space-y-6 animate-slide-up">
+                    <div className="bg-pink-50 border border-pink-100 rounded-xl p-4 flex items-start space-x-3 mb-2">
+                      <Copy size={20} className="text-pink-500 mt-0.5 flex-shrink-0" />
+                      <p className="text-sm text-pink-900">Draf final caption Copywriting. Klik copy untuk menyalin seluruh teks siap upload.</p>
+                    </div>
+
+                    {selectedDay.captions?.ig && (
+                      <>
+                        {[
+                          { key: 'ig', label: 'Instagram', icon: Instagram, color: 'text-pink-600' },
+                          { key: 'fb', label: 'Facebook', icon: Facebook, color: 'text-blue-600' },
+                          { key: 'yt', label: 'YouTube Shorts', icon: Youtube, color: 'text-red-600' },
+                          { key: 'wa', label: 'WhatsApp Broadcast', icon: MessageCircle, color: 'text-emerald-600' }
+                        ].map(plat => (
+                          <div key={plat.key} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                            <div className="bg-slate-50 border-b border-slate-100 px-4 py-3 flex justify-between items-center">
+                              <h4 className={`font-bold flex items-center ${plat.color}`}><plat.icon size={16} className="mr-2" /> {plat.label}</h4>
+                              <CopyButtonFull text={selectedDay.captions[plat.key]} label={plat.label} />
+                            </div>
+                            <div className="p-4 bg-slate-50/50">
+                              <pre className="whitespace-pre-wrap font-sans text-sm text-slate-700 leading-relaxed">{selectedDay.captions[plat.key]}</pre>
+                            </div>
+                          </div>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                )}
+                
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* --- CONFIRMATION DIALOG (RESET DATA) --- */}
+        {confirmDialog.isOpen && (
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[90] flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl animate-slide-up">
+              <div className="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mb-6 mx-auto">
+                <AlertTriangle size={32} />
+              </div>
+              <h3 className="text-2xl font-extrabold text-center text-slate-800 mb-2">Reset Semua Data?</h3>
+              <p className="text-center text-slate-500 mb-8 font-medium">
+                Tindakan ini akan menghapus semua progress, checklist, dan ide secara permanen. File Master Data akan diganti dengan yang baru.
+              </p>
+              <div className="flex space-x-3">
+                <button 
+                  onClick={() => setConfirmDialog({ isOpen: false, action: null })}
+                  className="flex-1 py-3 px-4 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-colors"
+                >
+                  Batal
+                </button>
+                <button 
+                  onClick={confirmDialog.action}
+                  className="flex-1 py-3 px-4 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold transition-colors shadow-lg shadow-red-200"
+                >
+                  Ya, Reset Total
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* --- TOAST NOTIFICATION --- */}
+        {toastMessage && (
+          <div className="fixed bottom-6 right-6 z-[100] animate-toast">
+            <div className="bg-slate-800 text-white px-6 py-3 rounded-xl shadow-2xl font-medium flex items-center space-x-3 border border-slate-700">
+              <CheckCircle2 size={20} className="text-emerald-400" />
+              <span>{toastMessage}</span>
+            </div>
+          </div>
+        )}
+
+      </div>
+    </>
+  );
+}
